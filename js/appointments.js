@@ -86,6 +86,8 @@ export function initAppointments(updateHoursCounter) {
                 updateHoursCounter
             );
 
+            saveAppointments();
+
             clearAppointmentForm();
             appointmentModal.classList.add("hidden");
             return;
@@ -113,6 +115,8 @@ export function initAppointments(updateHoursCounter) {
             updateHoursCounter
         );
 
+        saveAppointments();
+
         clearAppointmentForm();
         appointmentModal.classList.add("hidden");
     });
@@ -133,6 +137,7 @@ export function initAppointments(updateHoursCounter) {
             appointmentModal.classList.add("hidden");
             clearAppointmentForm();
 
+            saveAppointments();
             pendingAppointment = null;
             conflictingCard = null;
         });
@@ -192,12 +197,38 @@ export function initAppointments(updateHoursCounter) {
             clearAppointmentForm();
         });
 
+const savedAppointments = JSON.parse(
+        localStorage.getItem("planning-nettoyage-appointments") ?? "[]"
+    );
+
+    for (const day of document.querySelectorAll("#calendrier .jour")) {
+        const date = day.querySelector(".date").textContent;
+
+        for (const appointment of savedAppointments) {
+            if (appointment.date === date) {
+                createAppointmentCard(day, appointment, updateHoursCounter);
+            }
+        }
+    }
 
     return openAppointmentModal;
 }
+
 // ----------------------------
 // Helpers
 // ----------------------------
+
+function saveAppointments() {
+    const appointments = Array.from(
+        document.querySelectorAll("#calendrier .evento"),
+        card => JSON.parse(card.dataset.appointment)
+    );
+
+    localStorage.setItem(
+        "planning-nettoyage-appointments",
+        JSON.stringify(appointments)
+    );
+}
 
 function clearAppointmentForm() {
     document.getElementById("heure").value = "";
@@ -250,6 +281,7 @@ function createAppointmentCard(day, appointment, updateHoursCounter) {
 
             if (confirm("Supprimer ce rendez-vous ?")) {
                 eventCard.remove();
+                saveAppointments();
                 updateHoursCounter();
             }
         });
