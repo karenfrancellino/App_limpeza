@@ -5,7 +5,24 @@ import { initEmployees } from "./employees.js";
 import { initCalendar } from "./calendar.js";
 
 function updateHoursCounter() {
-    // The hours counter will be implemented in another module.
+    const counter = document.getElementById("compteur-heures");
+    const hoursByEmployee = new Map();
+
+    for (const card of document.querySelectorAll("#calendrier .evento")) {
+        const { employee, duration } = JSON.parse(card.dataset.appointment);
+        const total = hoursByEmployee.get(employee) ?? 0;
+
+        hoursByEmployee.set(employee, total + Number(duration));
+    }
+
+    const hoursFormat = new Intl.NumberFormat("fr-FR");
+    counter.replaceChildren();
+
+    for (const [employee, hours] of hoursByEmployee) {
+        const row = document.createElement("p");
+        row.textContent = `${employee} : ${hoursFormat.format(hours)} h`;
+        counter.appendChild(row);
+    }
 }
 
 initModals();
