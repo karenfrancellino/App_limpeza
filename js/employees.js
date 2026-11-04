@@ -1,8 +1,11 @@
+import { loadContacts, saveContacts } from "./contactsStorage.js";
+
 export function initEmployees() {
     const employeeModal = document.getElementById("employee-modal");
     const addEmployeeButton = document.getElementById("add-employee-button");
     const saveEmployeeButton = document.getElementById("save-employee-button");
     const employeeSelect = document.getElementById("employe");
+loadContacts(employeeSelect, "planning-nettoyage-employees", "employee", "color");
 
     addEmployeeButton.addEventListener("click", () => {
         employeeModal.classList.remove("hidden");
@@ -68,6 +71,7 @@ export function initEmployees() {
         option.value = employee.color;
         option.dataset.employee = JSON.stringify(employee);
         employeeSelect.appendChild(option);
+        saveContacts(employeeSelect, "planning-nettoyage-employees", "employee");
         employeeSelect.value = employee.color;
         employeeModal.classList.add("hidden");
     });

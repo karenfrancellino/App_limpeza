@@ -1,8 +1,11 @@
+import { loadContacts, saveContacts } from "./contactsStorage.js";
+
 export function initClients() {
     const clientModal = document.getElementById("client-modal");
     const addClientButton = document.getElementById("add-client-button");
     const saveClientButton = document.getElementById("save-client-button");
     const clientSelect = document.getElementById("client");
+loadContacts(clientSelect, "planning-nettoyage-clients", "client", "name");
 
     addClientButton.addEventListener("click", () => {
         document.getElementById("client-name").value = "";
@@ -40,6 +43,7 @@ export function initClients() {
         option.value = client.name;
         option.dataset.client = JSON.stringify(client);
         clientSelect.appendChild(option);
+        saveContacts(clientSelect, "planning-nettoyage-clients", "client");
         clientSelect.value = client.name;
         clientModal.classList.add("hidden");
 
