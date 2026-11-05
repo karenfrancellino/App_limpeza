@@ -25,9 +25,9 @@ function updateHoursCounter() {
     }
 }
 
-initModals();
+initModals();nao 
 initClients();
 initEmployees();
 
 const openAppointmentModal = initAppointments(updateHoursCounter);
-initCalendar(openAppointmentModal);
+initCalendar(openAppointmentModal, updateHoursCounter);

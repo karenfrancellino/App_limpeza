@@ -197,41 +197,43 @@ export function initAppointments(updateHoursCounter) {
             clearAppointmentForm();
         });
 
-    const savedAppointments = JSON.parse(
-        localStorage.getItem("planning-nettoyage-appointments") ?? "[]"
-    );
-
-    for (const day of document.querySelectorAll("#calendrier .jour")) {
-        const date = day.dataset.date;
-        const oldDate = day.querySelector(".date").textContent;
-
-        for (const appointment of savedAppointments) {
-            if (appointment.date === date || appointment.date === oldDate) {
-                createAppointmentCard(
-                    day,
-                    { ...appointment, date },
-                    updateHoursCounter
-                   );
-            }
-        }
-    }
+       loadAppointments(updateHoursCounter);
 
     return openAppointmentModal;
 }
 
+   
 // ----------------------------
 // Helpers
 // ----------------------------
-
 function saveAppointments() {
-    const appointments = Array.from(
+    const storageKey = "planning-nettoyage-appointments";
+    const savedAppointments = JSON.parse(
+        localStorage.getItem(storageKey) ?? "[]"
+    );
+
+    const visibleDates = new Set();
+
+    for (const day of document.querySelectorAll("#calendrier .jour")) {
+        visibleDates.add(day.dataset.date);
+        visibleDates.add(day.querySelector(".date").textContent);
+    }
+
+    const hiddenAppointments = savedAppointments.filter(
+        appointment => !visibleDates.has(appointment.date)
+    );
+
+    const visibleAppointments = Array.from(
         document.querySelectorAll("#calendrier .evento"),
         card => JSON.parse(card.dataset.appointment)
     );
 
     localStorage.setItem(
-        "planning-nettoyage-appointments",
-        JSON.stringify(appointments)
+        storageKey,
+        JSON.stringify([
+            ...hiddenAppointments,
+            ...visibleAppointments
+        ])
     );
 }
 
@@ -335,4 +337,37 @@ Observations: ${appointment.notes || "Aucune"}`
         `&details=${details}`;
 
     window.open(url, "_blank");
+}
+
+export function loadAppointments(updateHoursCounter) {
+    const savedAppointments = JSON.parse(
+        localStorage.getItem("planning-nettoyage-appointments") ?? "[]"
+    );
+
+    document.querySelectorAll("#calendrier .evento").forEach(card => {
+        card.remove();
+    });
+
+    for (const day of document.querySelectorAll("#calendrier .jour")) {
+        const date = day.dataset.date;
+
+        for (const appointment of savedAppointments) {
+            let appointmentDate = appointment.date;
+
+            // Convert the original three demo dates.
+            if (/^[345] mai$/.test(appointmentDate)) {
+                appointmentDate = `2026-05-0${parseInt(appointmentDate)}`;
+            }
+
+            if (appointmentDate === date) {
+                createAppointmentCard(
+                    day,
+                    { ...appointment, date },
+                    updateHoursCounter
+                );
+            }
+        }
+    }
+
+    updateHoursCounter();
 }
