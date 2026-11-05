@@ -51,7 +51,7 @@ export function initAppointments(updateHoursCounter) {
 
         const endTime = calculateEndTime(startTime, duration);
 
-        const date = activeDay.querySelector(".date").textContent;
+        const date = activeDay.dataset.date;
 
         const appointment = {
             client,
@@ -197,16 +197,21 @@ export function initAppointments(updateHoursCounter) {
             clearAppointmentForm();
         });
 
-const savedAppointments = JSON.parse(
+    const savedAppointments = JSON.parse(
         localStorage.getItem("planning-nettoyage-appointments") ?? "[]"
     );
 
     for (const day of document.querySelectorAll("#calendrier .jour")) {
-        const date = day.querySelector(".date").textContent;
+        const date = day.dataset.date;
+        const oldDate = day.querySelector(".date").textContent;
 
         for (const appointment of savedAppointments) {
-            if (appointment.date === date) {
-                createAppointmentCard(day, appointment, updateHoursCounter);
+            if (appointment.date === date || appointment.date === oldDate) {
+                createAppointmentCard(
+                    day,
+                    { ...appointment, date },
+                    updateHoursCounter
+                   );
             }
         }
     }
@@ -300,14 +305,10 @@ function createAppointmentCard(day, appointment, updateHoursCounter) {
 }
 
 function openGoogleCalendar(appointment) {
-    const day = parseInt(appointment.date);
+    const [year, month, day] = appointment.date.split("-").map(Number);
+    const [hour, minute] = appointment.startTime.split(":").map(Number);
 
-    const [hour, minute] =
-        appointment.startTime.split(":").map(Number);
-
-    const startDate =
-        new Date(2026, 4, day, hour, minute);
-
+    const startDate = new Date(year, month - 1, day, hour, minute);
     const endDate = new Date(startDate);
     endDate.setHours(
         endDate.getHours() + Number(appointment.duration)
