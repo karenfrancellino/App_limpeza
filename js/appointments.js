@@ -20,8 +20,39 @@ export function initAppointments(updateHoursCounter) {
     let editingCard = null;
     let newCardDuringEdit = null;
 
+    const title = appointmentModal.querySelector("h2");
+    const defaultTitle = title.textContent;
+    const defaultSaveLabel = saveButton.textContent;
+
+    function editAppointment(card) {
+        const data = JSON.parse(card.dataset.appointment);
+        activeDay = card.closest(".jour");
+        editingCard = card;
+        title.textContent = "Modifier le rendez-vous";
+        saveButton.textContent = "Enregistrer les modifications";
+        document.getElementById("client").value = data.client;
+        document.getElementById("heure").value = data.startTime;
+        document.getElementById("duree").value = data.duration;
+        const employees = document.getElementById("employe");
+        employees.selectedIndex = Array.from(employees.options).findIndex(
+            option => option.text === data.employee && option.value === data.color
+        );
+        document.getElementById("obs").value = data.notes ?? "";
+        appointmentModal.classList.remove("hidden");
+    }
+
+    // Handle the pencil before the card and day click handlers.
+    document.getElementById("calendrier").addEventListener("click", event => {
+        const button = event.target.closest(".edit-evento");
+        if (!button) return;
+        event.stopPropagation();
+        editAppointment(button.closest(".evento"));
+    }, true);
+
     // Open appointment modal
     function openAppointmentModal(day) {
+        title.textContent = defaultTitle;
+        saveButton.textContent = defaultSaveLabel;
         activeDay = day;
 
         clearAppointmentForm();
@@ -37,6 +68,10 @@ export function initAppointments(updateHoursCounter) {
         const notes = document.getElementById("obs").value;
 
         const employeeSelect = document.getElementById("employe");
+        if (!client || employeeSelect.selectedIndex < 0) {
+            alert("Veuillez sélectionner un client et une employée.");
+            return;
+        }
         const employee =
             employeeSelect.options[employeeSelect.selectedIndex].text;
         const color = employeeSelect.value;
@@ -74,7 +109,7 @@ export function initAppointments(updateHoursCounter) {
 
         if (editingCard) {
             if (conflict) {
-                alert("Modifiez l'ancien rendez-vous pour éviter le conflit.");
+                alert("Ce créneau est déjà occupé. Choisissez un autre horaire ou une autre employée.");
                 return;
             }
 
@@ -169,7 +204,7 @@ export function initAppointments(updateHoursCounter) {
             if (!canResolveConflict()) return;
 
             const oldCard = conflictingCard;
-            const oldAppointment = JSON.parse(oldCard.dataset.appointment);
+
 
             newCardDuringEdit = createAppointmentCard(
                 activeDay,
@@ -177,35 +212,28 @@ export function initAppointments(updateHoursCounter) {
                 updateHoursCounter
             );
 
-            editingCard = oldCard;
             pendingAppointment = null;
             conflictingCard = null;
 
             conflictModal.classList.add("hidden");
-            clearAppointmentForm();
-
-            document.getElementById("client").value = oldAppointment.client;
-            document.getElementById("heure").value = oldAppointment.startTime;
-            document.getElementById("duree").value = oldAppointment.duration;
-            document.getElementById("employe").value = oldAppointment.color;
-            document.getElementById("obs").value = oldAppointment.notes;
-
-            appointmentModal.classList.remove("hidden");
+            editAppointment(oldCard);
         });
 
     appointmentModal.querySelector(".close-modal")
         .addEventListener("click", () => {
             if (!editingCard) return;
 
-            newCardDuringEdit.remove();
-            updateHoursCounter();
+            if (newCardDuringEdit) {
+                newCardDuringEdit.remove();
+                updateHoursCounter();
+            }
 
             newCardDuringEdit = null;
             editingCard = null;
             clearAppointmentForm();
         });
 
-       loadAppointments(updateHoursCounter);
+    loadAppointments(updateHoursCounter);
 
     return openAppointmentModal;
 }
@@ -276,7 +304,8 @@ function createAppointmentCard(day, appointment, updateHoursCounter) {
     eventCard.innerHTML = `
         <div class="evento-resumo">
             <div class="evento-topo">
-                <strong>${appointment.client}</strong>
+                <strong></strong>
+                <button class="edit-evento" type="button" title="Modifier" aria-label="Modifier le rendez-vous">✏️</button>
                 <button class="delete-evento" type="button">🗑️</button>
             </div>
 
@@ -288,6 +317,7 @@ function createAppointmentCard(day, appointment, updateHoursCounter) {
         </div>
     `;
 
+    eventCard.querySelector("strong").textContent = appointment.client;
     eventCard.dataset.appointment = JSON.stringify(appointment);
 
     eventCard.querySelector(".delete-evento")
