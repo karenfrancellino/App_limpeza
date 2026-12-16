@@ -25,7 +25,7 @@ function updateHoursCounter() {
     }
 }
 
-initModals();nao 
+initModals();
 initClients();
 initEmployees();
 
