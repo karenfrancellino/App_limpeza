@@ -275,3 +275,20 @@ button:hover {
     line-height: 1.6;
     margin-top: 16px;
 }
+.evento-topo strong {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.evento-topo .edit-evento {
+    flex: 0 0 32px;
+    height: 32px;
+    padding: 0;
+    background: transparent;
+    border-radius: 8px;
+}
+
+.evento-topo .edit-evento:hover,
+.evento-topo .edit-evento:focus-visible {
+    background: #ede9fe;
+}
