@@ -7,6 +7,8 @@ export function initAppointments(updateHoursCounter) {
     const keepButton = document.getElementById("conflit-conserver");
 
     keepButton.addEventListener("click", () => {
+        pendingAppointment = null;
+        conflictingCard = null;
         conflictModal.classList.add("hidden");
         appointmentModal.classList.add("hidden");
         clearAppointmentForm();
@@ -121,9 +123,29 @@ export function initAppointments(updateHoursCounter) {
         appointmentModal.classList.add("hidden");
     });
 
+    function canResolveConflict() {
+        if (!pendingAppointment || !conflictingCard) return false;
+
+        const anotherConflict = findAppointmentConflict(
+            activeDay,
+            pendingAppointment,
+            conflictingCard
+        );
+
+        if (anotherConflict) {
+            alert(
+                "Ce rendez-vous entre en conflit avec plusieurs rendez-vous. " +
+                "Modifiez d'abord les anciens rendez-vous."
+            );
+            return false;
+        }
+
+        return true;
+    }
+
     document.getElementById("conflit-remplacer")
         .addEventListener("click", () => {
-            if (!pendingAppointment || !conflictingCard) return;
+            if (!canResolveConflict()) return;
 
             conflictingCard.remove();
 
@@ -144,21 +166,7 @@ export function initAppointments(updateHoursCounter) {
 
     document.getElementById("conflit-gerer")
         .addEventListener("click", () => {
-            if (!pendingAppointment || !conflictingCard) return;
-
-            const anotherConflict = findAppointmentConflict(
-                activeDay,
-                pendingAppointment,
-                conflictingCard
-            );
-
-            if (anotherConflict) {
-                alert(
-                    "Ce rendez-vous entre en conflit avec plusieurs rendez-vous. " +
-                    "Modifiez d'abord les anciens rendez-vous."
-                );
-                return;
-            }
+            if (!canResolveConflict()) return;
 
             const oldCard = conflictingCard;
             const oldAppointment = JSON.parse(oldCard.dataset.appointment);
