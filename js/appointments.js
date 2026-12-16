@@ -6,6 +6,22 @@ export function initAppointments(updateHoursCounter) {
     const conflictModal = document.getElementById("modal-conflit");
     const keepButton = document.getElementById("conflit-conserver");
 
+    const travelSelect = document.getElementById("travel-minutes");
+    const travelKey = "planning-nettoyage-travel-minutes";
+    const savedTravel = localStorage.getItem(travelKey);
+    if (Array.from(travelSelect.options).some(option => option.value === savedTravel)) {
+        travelSelect.value = savedTravel;
+    }
+    travelSelect.addEventListener("change", () => {
+        localStorage.setItem(travelKey, travelSelect.value);
+    });
+
+    function travelReminder() {
+        return Number(travelSelect.value) > 0
+            ? ` Prévoyez ${travelSelect.value} min de trajet entre les rendez-vous.`
+            : "";
+    }
+
     keepButton.addEventListener("click", () => {
         pendingAppointment = null;
         conflictingCard = null;
@@ -104,12 +120,13 @@ export function initAppointments(updateHoursCounter) {
         const conflict = findAppointmentConflict(
             activeDay,
             appointment,
-            editingCard
+            editingCard,
+            Number(travelSelect.value)
         );
 
         if (editingCard) {
             if (conflict) {
-                alert("Ce créneau est déjà occupé. Choisissez un autre horaire ou une autre employée.");
+                alert("Choisissez un autre horaire ou une autre employée." + travelReminder());
                 return;
             }
 
@@ -140,7 +157,7 @@ export function initAppointments(updateHoursCounter) {
             conflictInfo.textContent =
                 `${oldAppointment.employee} a déjà un rendez-vous avec ` +
                 `${oldAppointment.client} de ${oldAppointment.startTime} ` +
-                `à ${oldAppointment.endTime}.`;
+                `à ${oldAppointment.endTime}.` + travelReminder();
 
             conflictModal.classList.remove("hidden");
             return;
@@ -164,7 +181,8 @@ export function initAppointments(updateHoursCounter) {
         const anotherConflict = findAppointmentConflict(
             activeDay,
             pendingAppointment,
-            conflictingCard
+            conflictingCard,
+            Number(travelSelect.value)
         );
 
         if (anotherConflict) {
