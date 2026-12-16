@@ -1,4 +1,4 @@
-export function findAppointmentConflict(day, newAppointment, ignoredCard = null, travelMinutes = 0) {
+export function findAppointmentConflict(day, newAppointment, ignoredCard = null) {
     const existingAppointments = day.querySelectorAll(".evento");
 
     for (const appointmentElement of existingAppointments) {
@@ -19,8 +19,8 @@ export function findAppointmentConflict(day, newAppointment, ignoredCard = null,
         const newStart = timeToMinutes(newAppointment.startTime);
         const newEnd = timeToMinutes(newAppointment.endTime);
         const hasConflict =
-            newStart < existingEnd + travelMinutes &&
-            newEnd + travelMinutes > existingStart;
+            newStart < existingEnd &&
+            newEnd > existingStart;
         if (hasConflict) {
             return appointmentElement;
         }
